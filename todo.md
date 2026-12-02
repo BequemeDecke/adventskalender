@@ -1,0 +1,7 @@
+- Namen für Strava Läufe finden
+    - Jingle Pace
+    - Strava Klaus
+- Öffentliches Github Repo erstellen
+- Strava Eintrag Struktur
+    - Titel: "Strava Klaus" Advent 01
+    - Beschreibung: Satz
