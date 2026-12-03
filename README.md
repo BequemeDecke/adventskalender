@@ -1,41 +1,28 @@
-# "Jingle Pace" Adventskalender🎄
+# Jingle Pace Adventskalender 🎄
 
 ![Thumbnail](thumbnail.png)
 
-Ein kleines CLI-Skript, das 24 Markdown-Türchen (`1.md` bis `24.md`) mit zufällig verteilten Laufkilometern, Ruhetage-Überraschungen und lustigen Sprüchen erstellt.
+Strava Claus verteilt 24 Markdown-Türchen (`1.md`–`24.md`) mit zufälligen Laufkilometern, verteilten Ruhetagen und Sprüchen, ohne dass du im Dezember direkt einen Ultramarathon abreißen musst.
 
-## Features
-
-- **Exakte Kilometerverteilung:** Verteilt deine gewünschte Gesamtdistanz zufällig auf die 24 Tage.
-- **Verteilte Ruhetage:** Baut `0 km`-Tage ein und verhindert bei bis zu 12 Ruhetagen direkte Doppel-Ruhetage hintereinander.
-- **Abwechslungsreiche Sprüche:** Mischt Lauf- und Ruhetag-Sprüche ohne unnötige Wiederholungen.
-- **Aufräumen per Flag:** Löscht alle erzeugten `1.md`–`24.md`-Dateien sauber wieder weg.
-- **Optionales `cowsay`:** Nutzt `cowsay`, falls installiert, und fällt sonst auf normale Terminal-Ausgabe zurück.
+> Jingle Pace, Jingle Pace,  
+> Steady all the way!  
+> Oh, what fun it is to run  
+> A marathon today, hey!  
+> Jingle Pace, Jingle Pace,  
+> Find your rhythm, stay!  
+> Oh, what fun it is to run  
+> And earn that medal, hey!
 
 ## Nutzung
 
-Standardstart (**100 km** gesamt, **6 Ruhetage**):
-
 ```bash
-python3 adventskalender.py
+python3 adventskalender.py # 100 km, 6 Ruhetage
+python3 adventskalender.py -k 80 -r 8 # eigene km & Ruhetage
+python3 adventskalender.py -d # alle Türchen löschen
 ```
 
-Eigene Gesamtkilometer und Ruhetage festlegen:
-
-```bash
-python3 adventskalender.py -k 80 -r 8
-```
-
-Alle 24 Türchen wieder löschen:
-
-```bash
-python3 adventskalender.py -d
-```
-
-## Optionen
-
-| Flag | Langform | Standard | Beschreibung |
-| :--- | :--- | :--- | :--- |
-| `-k` | `--kilometer` | `100` | Gesamtkilometer über alle 24 Tage |
-| `-r` | `--ruhetage` | `6` | Anzahl der Ruhetage (begrenzt auf `0` bis `23`) |
-| `-d` | `--delete` | `false` | Löscht alle vorhandenen `1.md`–`24.md`-Dateien |
+| Flag | Default | Was es tut |
+| :--- | :--- | :--- |
+| `-k` / `--kilometer` | `100` | Gesamtkilometer auf 24 Tage verteilen |
+| `-r` / `--ruhetage` | `6` | Ruhetage (`0`–`23`), möglichst ohne Doppel-Ruhetage |
+| `-d` / `--delete` | `false` | `1.md` bis `24.md` wegräumen |
