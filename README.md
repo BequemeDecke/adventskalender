@@ -1,4 +1,6 @@
-# "Strava Claus" Adventskalender🎄
+# "Jingle Pace" Adventskalender🎄
+
+![Thumbnail](thumbnail.png)
 
 Ein kleines CLI-Skript, das 24 Markdown-Türchen (`1.md` bis `24.md`) mit zufällig verteilten Laufkilometern, Ruhetage-Überraschungen und lustigen Sprüchen erstellt.
 
