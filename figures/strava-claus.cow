@@ -1,0 +1,11 @@
+$the_cow = <<"EOC";
+   $thoughts       _[]_
+    $thoughts     /____\\
+     $thoughts   ( $eyes $eyes )  -- STRAVA
+      $thoughts  (  ()  )
+       $thoughts / `----' \\
+        $thoughts/  (o) |  \\
+       $thoughts(__)| (o) |(__)
+           $thoughts|     |
+          $thoughts(_|   |_)
+EOC

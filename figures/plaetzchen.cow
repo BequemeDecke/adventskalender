@@ -1,0 +1,9 @@
+$the_cow = <<"EOC";
+   $thoughts     _.-""""-._
+    $thoughts   .'  o    *  '.
+     $thoughts /  *   $eyes $eyes  \\
+      $thoughts|   o    _    |
+       $thoughts\\  *  (   )  /
+        $thoughts '.  o    * .'
+          $thoughts'-......-'
+EOC
