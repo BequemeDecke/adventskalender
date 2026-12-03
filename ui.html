@@ -40,7 +40,7 @@
   .lid::before { content: ""; position: absolute; left: 50%; top: 0; width: 26px; height: 100%;
     transform: translateX(-50%); background: linear-gradient(#ffe08a, var(--gold)); }
   .schleife {
-    position: absolute; top: 2px; left: 50%; transform: translateX(-50%); z-index: 3;
+    position: absolute; top: -24px; left: 50%; transform: translateX(-50%);
     width: 70px; height: 30px;
   }
   .schleife::before, .schleife::after {
@@ -50,9 +50,14 @@
   .schleife::before { left: 0; transform: rotate(-28deg); }
   .schleife::after { right: 0; transform: rotate(28deg); }
   .nummer {
-    position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 1;
-    font-size: 2.6rem; font-weight: 800; color: var(--gold);
-    text-shadow: 0 2px 6px rgba(0, 0, 0, .55);
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 1;
+    display: flex; align-items: center; justify-content: center;
+    width: 64px; height: 64px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #3b1a12, #200a06);
+    border: 3px solid var(--gold);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .5);
+    font-size: 2rem; font-weight: 800; color: var(--gold);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, .8);
   }
   .funkeln {
     position: absolute; top: 90px; left: 50%; width: 10px; height: 10px; border-radius: 50%;
@@ -105,8 +110,9 @@
   <div id="lootbox">
     <div class="buehne">
       <div class="box"></div>
-      <div class="lid"></div>
-      <div class="schleife"></div>
+      <div class="lid">
+        <div class="schleife"></div>
+      </div>
       <div class="nummer">__TAG__</div>
       <span class="funkeln"></span><span class="funkeln"></span><span class="funkeln"></span>
       <span class="funkeln"></span><span class="funkeln"></span><span class="funkeln"></span>
