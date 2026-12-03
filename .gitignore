@@ -3,3 +3,5 @@ todo.md
 test.py
 
 .agents/skills/
+
+__pycache__/
