@@ -1,4 +1,5 @@
 import argparse
+import csv
 import random
 import shutil
 import subprocess
@@ -7,41 +8,16 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 FIGURES_DIR = BASE_DIR / "figures"
 TUERCHEN_DIR = BASE_DIR / "tuerchen"
+SPRUECHE_CSV = BASE_DIR / "sprueche.csv"
 STRAVA_CLAUS_COW = FIGURES_DIR / "strava-claus.cow"
 
-sprueche_laufen = [
-    "Haha, du musst heute {km} km joggen gehen. Viel Spaß! :)\n",
-    "Der Weihnachtsmann hat entschieden: {km} km stehen heute auf dem Plan!\n",
-    "Keine Ausreden! Heute läufst du {km} km. Deine Couch wird dich vermissen.\n",
-    "Überraschung! Heute gibt's {km} km statt Schokolade!\n",
-    "Deine Laufschuhe haben heute Langeweile. Ab geht's für {km} km!\n",
-    "Heute darfst du {km} km laufen. Betrachte es als Geschenk an deine Beine.\n",
-    "Ho ho ho! Heute heißt es: {km} km laufen statt Plätzchen essen!\n",
-    "Dein innerer Schweinehund hat heute Urlaub. Du läufst {km} km!\n",
-    "Breaking News: Eine Person muss heute {km} km laufen. Diese Person bist du.\n",
-    "Weihnachten kommt näher, deine Kilometer auch. Heute: {km} km!\n",
-    "Deine Garmin hat schon Angst: Heute werden es {km} km!\n",
-    "Ein kleiner Lauf für die Menschheit, ein großer Lauf für deine Beine: {km} km!\n",
-    "Der Weihnachtsbraten läuft sich nicht von allein ab. Heute: {km} km!\n",
-    "Wer Plätzchen essen will, muss auch laufen. Heute stehen {km} km an.\n",
-    "Du wolltest doch fitter werden? Tja, heute sind es {km} km!\n",
-    "Lauf Forrest, lauf! Und zwar genau {km} km!\n",
-    "Deine Beine haben sich beschwert. Ich habe sie ignoriert. Heute: {km} km!\n",
-    "Heute ist dein Glückstag! Du darfst {km} km laufen!\n",
-    "Überraschung hinter Türchen {tag}: {km} km! Gern geschehen.\n",
-    "Der Weihnachtswichtel war fleißig und hat dir {km} km dagelassen.\n",
-    "Heute wird nicht gechillt, heute werden {km} km gesammelt!\n",
-    "Deine Laufschuhe rufen nach dir. Sie wollen heute {km} km sehen!\n",
-    "Das Christkind schenkt dir heute {km} km. Wie großzügig!\n",
-]
-
-sprueche_ruhetag = [
-    "0 km! Heute hat selbst der Weihnachtsmann Mitleid. Füße hoch und Plätzchen essen!\n",
-    "Jackpot hinter Türchen {tag}: Heute ist Ruhetag (0 km)!\n",
-    "Dein innerer Schweinehund hat gewonnen: 0 km heute. Genieß die Couch!\n",
-    "0 km! Deine Laufschuhe haben heute offiziell frei.\n",
-    "Weihnachtswunder! Heute stehen exakt 0 km auf dem Plan.\n",
-    "Regeneration muss auch sein: 0 km heute. Morgen geht's dafür wieder rund!\n",
+FALLBACK_RUHETAGE = [
+    "0 km! Heute hat selbst der Weihnachtsmann Mitleid. Füße hoch und Plätzchen essen!",
+    "Jackpot hinter Türchen {tag}: Heute ist Ruhetag (0 km)!",
+    "Dein innerer Schweinehund hat gewonnen: 0 km heute. Genieß die Couch!",
+    "0 km! Deine Laufschuhe haben heute offiziell frei.",
+    "Weihnachtswunder! Heute stehen exakt 0 km auf dem Plan.",
+    "Regeneration muss auch sein: 0 km heute. Morgen geht's dafür wieder rund!",
 ]
 
 
@@ -53,6 +29,27 @@ def tuerchen_figuren():
         for datei in sorted(FIGURES_DIR.glob("*.cow"))
         if datei.name != "strava-claus.cow"
     ]
+
+
+def lade_sprueche():
+    sprueche_by_km = {}
+    if not SPRUECHE_CSV.is_file():
+        return sprueche_by_km
+
+    with SPRUECHE_CSV.open("r", encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            km_raw = (row.get("km") or "").strip()
+            spruch = (row.get("spruch") or "").strip()
+            if not km_raw or not spruch:
+                continue
+            try:
+                km_val = int(km_raw)
+            except ValueError:
+                continue
+            sprueche_by_km.setdefault(km_val, []).append(spruch)
+
+    return sprueche_by_km
 
 
 def render_cow(message, cow_file=None):
@@ -118,17 +115,22 @@ def kilometer_verteilen(gesamt_km, ruhetage):
 def tuerchen_generieren(gesamt_km, ruhetage):
     TUERCHEN_DIR.mkdir(parents=True, exist_ok=True)
     plan = kilometer_verteilen(gesamt_km, ruhetage)
-    verfuegbare_laufsprueche = random.sample(sprueche_laufen, k=min(24, len(sprueche_laufen)))
-    verfuegbare_ruhesprueche = random.sample(sprueche_ruhetag, k=min(ruhetage, len(sprueche_ruhetag)))
+    sprueche_map = lade_sprueche()
+
+    ruhetag_pool = sprueche_map.get(0) or FALLBACK_RUHETAGE
+    verfuegbare_ruhesprueche = random.sample(ruhetag_pool, k=min(ruhetage, len(ruhetag_pool)))
     figuren = tuerchen_figuren()
 
     for tag, (typ, km) in enumerate(plan, start=1):
         if typ == "ruhe":
-            spruch = verfuegbare_ruhesprueche.pop() if verfuegbare_ruhesprueche else random.choice(sprueche_ruhetag)
+            vorlage = verfuegbare_ruhesprueche.pop() if verfuegbare_ruhesprueche else random.choice(ruhetag_pool)
+            text = vorlage.format(km=km, tag=tag)
         else:
-            spruch = verfuegbare_laufsprueche.pop() if verfuegbare_laufsprueche else random.choice(sprueche_laufen)
+            capped_km = max(1, min(24, km))
+            kandidaten = sprueche_map.get(capped_km) or [f"Heute stehen {km} km auf dem Plan!"]
+            vorlage = random.choice(kandidaten)
+            text = vorlage.format(km=km, tag=tag)
 
-        text = spruch.format(km=km, tag=tag)
         figur = random.choice(figuren) if figuren else None
         cow_block = render_cow(text, cow_file=figur)
         inhalt = f"```\n{cow_block}\n```\n"
