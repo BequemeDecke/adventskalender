@@ -4,6 +4,11 @@ import shutil
 import subprocess
 from pathlib import Path
 
+BASE_DIR = Path(__file__).resolve().parent
+FIGURES_DIR = BASE_DIR / "figures"
+TUERCHEN_DIR = BASE_DIR / "tuerchen"
+STRAVA_CLAUS_COW = FIGURES_DIR / "strava-claus.cow"
+
 sprueche_laufen = [
     "Haha, du musst heute {km} km joggen gehen. Viel Spaß! :)\n",
     "Der Weihnachtsmann hat entschieden: {km} km stehen heute auf dem Plan!\n",
@@ -39,12 +44,36 @@ sprueche_ruhetag = [
     "Regeneration muss auch sein: 0 km heute. Morgen geht's dafür wieder rund!\n",
 ]
 
-def cow(message):
+
+def tuerchen_figuren():
+    if not FIGURES_DIR.is_dir():
+        return []
+    return [
+        datei
+        for datei in sorted(FIGURES_DIR.glob("*.cow"))
+        if datei.name != "strava-claus.cow"
+    ]
+
+
+def render_cow(message, cow_file=None):
+    message_clean = message.strip()
     if shutil.which("cowsay"):
-        subprocess.run(["cowsay", "-W", "120", message])
-    else:
-        print(message)
+        cmd = ["cowsay", "-W", "120"]
+        if cow_file and cow_file.exists():
+            cmd.extend(["-f", str(cow_file)])
+        cmd.append(message_clean)
+        result = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        if result.returncode == 0 and result.stdout:
+            return result.stdout.rstrip()
+    return message_clean
+
+
+def strava_claus(message):
+    ausgabe = render_cow(message, cow_file=STRAVA_CLAUS_COW)
+    print(ausgabe)
+    if not shutil.which("cowsay"):
         print("(Installiere cowsay für die volle Erfahrung!)")
+
 
 def ruhetag_positionen(ruhetage):
     if ruhetage <= 0:
@@ -59,6 +88,7 @@ def ruhetag_positionen(ruhetage):
         pos = round(i * 24 / ruhetage)
         positions.append(min(23, pos))
     return set(positions)
+
 
 def kilometer_verteilen(gesamt_km, ruhetage):
     gesamt_km = max(0, gesamt_km)
@@ -84,27 +114,38 @@ def kilometer_verteilen(gesamt_km, ruhetage):
             eintraege.append(("lauf", next(lauf_iter)))
     return eintraege
 
+
 def tuerchen_generieren(gesamt_km, ruhetage):
+    TUERCHEN_DIR.mkdir(parents=True, exist_ok=True)
     plan = kilometer_verteilen(gesamt_km, ruhetage)
     verfuegbare_laufsprueche = random.sample(sprueche_laufen, k=min(24, len(sprueche_laufen)))
     verfuegbare_ruhesprueche = random.sample(sprueche_ruhetag, k=min(ruhetage, len(sprueche_ruhetag)))
+    figuren = tuerchen_figuren()
+
     for tag, (typ, km) in enumerate(plan, start=1):
         if typ == "ruhe":
             spruch = verfuegbare_ruhesprueche.pop() if verfuegbare_ruhesprueche else random.choice(sprueche_ruhetag)
         else:
             spruch = verfuegbare_laufsprueche.pop() if verfuegbare_laufsprueche else random.choice(sprueche_laufen)
-        inhalt = spruch.format(km=km, tag=tag)
-        Path(f"{tag}.md").write_text(inhalt, encoding="utf-8")
-    cow(f"MUHAHA! 24 Türchen erstellt! Insgesamt erwarten dich {sum(km for _, km in plan)} km (inkl. {ruhetage} Ruhetagen).")
+
+        text = spruch.format(km=km, tag=tag)
+        figur = random.choice(figuren) if figuren else None
+        cow_block = render_cow(text, cow_file=figur)
+        inhalt = f"```\n{cow_block}\n```\n"
+        (TUERCHEN_DIR / f"{tag}.md").write_text(inhalt, encoding="utf-8")
+
+    strava_claus(f"MUHAHA! 24 Türchen erstellt! Insgesamt erwarten dich {sum(km for _, km in plan)} km (inkl. {ruhetage} Ruhetagen).")
+
 
 def tuerchen_loeschen():
     geloescht = 0
     for tag in range(1, 25):
-        datei = Path(f"{tag}.md")
+        datei = TUERCHEN_DIR / f"{tag}.md"
         if datei.exists() and datei.is_file():
             datei.unlink()
             geloescht += 1
-    cow(f"{geloescht} Türchen wurden vernichtet!")
+    strava_claus(f"{geloescht} Türchen wurden vernichtet!")
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Der krasseste Adventskalender")
